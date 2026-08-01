@@ -22,14 +22,14 @@ async def send_task(update: Update):
     b = random.randint(2, 9)
 
     tasks[update.effective_chat.id] = a * b
-
+score = {}
     await update.message.reply_text(
         f"🧮 Реши пример:\n\n{a} × {b} = ?"
     )
 
 
 async def answer(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    chat_id = update.effective_chat.id
+    
 
     if chat_id not in tasks:
         await send_task(update)
@@ -38,15 +38,28 @@ async def answer(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         user_answer = int(update.message.text)
     except ValueError:
-        await update.message.reply_text("✍️ Напиши только число.")
+        
         return
 
     if user_answer == tasks[chat_id]:
         await update.message.reply_text("🎉 Правильно! Молодец!")
         await send_task(update)
+        
     else:
+        score[update.effective_chat.id] = 0
         await update.message.reply_text("❌ Неправильно. Попробуй ещё.")
+chat_id = update.effective_chat.id
+score[chat_id] += 1
 
+await update.message.reply_text(
+    f"🎉 Правильно!\n"
+    f"⭐ Очков: {score[chat_id]}"
+)if score[chat_id] >= 10:
+    await update.message.reply_text(
+        "🏆 Поздравляю!\n"
+        "Ты прошёл уровень!"
+    )
+    score[chat_id] = 0
 
 app = Application.builder().token(TOKEN).build()
 
